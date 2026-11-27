@@ -6,3 +6,9 @@ class Seniority(StrEnum):
     MID = "mid"
     SENIOR = "senior"
     PRINCIPAL = "principal"
+
+class SkillLevel(StrEnum):
+    BEGINNER = "beginner"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+    EXPERT = "expert"
