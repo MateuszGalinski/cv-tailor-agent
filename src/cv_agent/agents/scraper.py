@@ -12,7 +12,7 @@ from langchain.agents.structured_output import ToolStrategy
 from langchain.tools import tool
 from langgraph.errors import GraphRecursionError
 
-from cv_agent.data_models import ScrapeResult, ScrapeFailed
+from cv_agent.models.agentic import ScrapeResult, ScrapeFailed
 
 from dotenv import load_dotenv
 load_dotenv() 
