@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field
+from cv_agent.models.enums import Seniority
 
 # SCRAPING MODELS
 
@@ -27,7 +28,7 @@ class JobSections(BaseModel):
     """A job offer split into sections."""
     title: str | None = None
     company: str | None = None
-    seniority: str = Field(description="seniority level expressed as intern, junior, mid, senior or principal")
+    seniority: Seniority | None = Field(default=None, description="seniority level expressed as intern, junior, mid, senior or principal")
     requirements: list[str] = Field(min_length=1, description="Must-have skills and experience")
     responsibilities: list[str] = Field(description="What the person will do, one item per bullet")
     nice_to_have: list[str] = Field(default_factory=list, description="Optional or preferred skills")
