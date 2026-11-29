@@ -10,7 +10,7 @@ from cv_agent.models.profile import ProfileData
 
 load_dotenv()
 
-MODEL = os.getenv("CV_GENERATOR_MODEL", "anthropic:claude-sonnet-5-5")
+MODEL = os.getenv("CV_GENERATOR_MODEL", "anthropic:claude-haiku-5-5")
 
 SYSTEM_PROMPT = """You tailor a candidate's CV to a job offer.
 
