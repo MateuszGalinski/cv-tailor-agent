@@ -11,8 +11,9 @@ MODEL = os.getenv("EXTRACTOR_MODEL", "anthropic:claude-haiku-5-5")
 
 SYSTEM_PROMPT = """Split the job offer into sections.
 Fill responsibilities, requirements, nice_to_have, seniority and tech_stack when the offer has them.
+Put a short description of what the company or team does into company_context.
 Put every other section (benefits, about us, salary, process, ...) into other_sections.
-Copy wording from the offer; don't summarize or invent anything.
+Apart from company_context, copy wording from the offer; don't summarize or invent anything.
 If the offer doesn't separate requirements from nice-to-haves, put them all in requirements."""
 
 def extract(offer: ScrapedOffer) -> JobSections:
