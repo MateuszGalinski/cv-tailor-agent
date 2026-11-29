@@ -1,11 +1,12 @@
 import os
 from collections.abc import Iterator
 
+import cv_agent.models.db  # noqa: F401  (registers the tables on SQLModel.metadata)
+
 from dotenv import load_dotenv
 from sqlalchemy import event
 from sqlmodel import Session, SQLModel, create_engine
 
-import cv_agent.models.db  # noqa: F401  (registers the tables on SQLModel.metadata)
 
 load_dotenv()
 
