@@ -31,3 +31,6 @@ def get_session() -> Iterator[Session]:
     In scripts and agents, use `with Session(engine) as session:` directly."""
     with Session(engine) as session:
         yield session
+
+if __name__ == "__main__":
+    init_db()

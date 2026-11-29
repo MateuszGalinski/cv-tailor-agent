@@ -47,7 +47,8 @@ class JobSections(BaseModel):
 
 class TailoredExperience(BaseModel):
     """An experience from the profile, with bullets reworded for the offer."""
-    ref: str = Field(description="ID of the experience from the profile, e.g. 'E1'")
+    company: str = Field(description="Company name exactly as in the profile")
+    role: str = Field(description="Role exactly as in the profile")
     bullets: list[str] = Field(
         min_length=1, max_length=5,
         description="Bullets reworded to match the offer, using only facts from that experience",
@@ -55,7 +56,7 @@ class TailoredExperience(BaseModel):
 
 class TailoredProject(BaseModel):
     """A project from the profile, described for the offer."""
-    ref: str = Field(description="ID of the project from the profile, e.g. 'P2'")
+    name: str = Field(description="Project name exactly as in the profile")
     description: str = Field(description="1-2 sentences, emphasizing what is relevant to the offer")
     highlighted_skills: list[str] = Field(
         max_length=6, description="Skills from this project worth showing, most relevant first",
