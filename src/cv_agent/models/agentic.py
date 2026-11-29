@@ -28,6 +28,10 @@ class JobSections(BaseModel):
     """A job offer split into sections."""
     title: str | None = None
     company: str | None = None
+    company_context: str | None = Field(
+        default=None,
+        description="1-2 sentences on what the company or team does and its domain, e.g. 'Fintech building payment APIs'",
+    )
     seniority: Seniority | None = Field(default=None, description="seniority level expressed as intern, junior, mid, senior or principal")
     requirements: list[str] = Field(min_length=1, description="Must-have skills and experience")
     responsibilities: list[str] = Field(description="What the person will do, one item per bullet")
@@ -36,4 +40,36 @@ class JobSections(BaseModel):
     other_sections: list[Section] = Field(
         default_factory=list,
         description="Any other sections, e.g. benefits, about the company, salary, location",
+    )
+
+# CV TAILORING MODELS
+# What the CV generator decides; facts (names, dates, companies) are filled in from the profile by code.
+
+class TailoredExperience(BaseModel):
+    """An experience from the profile, with bullets reworded for the offer."""
+    ref: str = Field(description="ID of the experience from the profile, e.g. 'E1'")
+    bullets: list[str] = Field(
+        min_length=1, max_length=5,
+        description="Bullets reworded to match the offer, using only facts from that experience",
+    )
+
+class TailoredProject(BaseModel):
+    """A project from the profile, described for the offer."""
+    ref: str = Field(description="ID of the project from the profile, e.g. 'P2'")
+    description: str = Field(description="1-2 sentences, emphasizing what is relevant to the offer")
+    highlighted_skills: list[str] = Field(
+        max_length=6, description="Skills from this project worth showing, most relevant first",
+    )
+
+class CVTailoring(BaseModel):
+    """How to tailor the candidate's profile to one job offer."""
+    summary: str = Field(description="2-3 sentence professional summary aimed at this offer")
+    skills: list[str] = Field(
+        max_length=15, description="Skill names from the profile, most relevant to the offer first",
+    )
+    experiences: list[TailoredExperience] = Field(
+        description="Experiences to include; omit only ones clearly irrelevant to the offer",
+    )
+    projects: list[TailoredProject] = Field(
+        max_length=4, description="Most relevant projects first; omit irrelevant ones",
     )
