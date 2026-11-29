@@ -8,6 +8,9 @@ from cv_agent.models.cv import CVDocument
 
 FONT_DIR = Path(__file__).parent / "fonts"
 FONT = "Inter"
+FONT_UPRIGHT = FONT_DIR / "Inter-VariableFont_opsz,wght.ttf"
+FONT_ITALIC = FONT_DIR / "Inter-Italic-VariableFont_opsz,wght.ttf"
+REGULAR, BOLD = 400, 700  # weights picked from the variable font's wght axis
 
 
 def _dates(start: date | None, end: date | None) -> str:
@@ -19,8 +22,9 @@ def _new_pdf() -> FPDF:
     pdf = FPDF(format="A4")
     pdf.set_margins(18, 16, 18)
     pdf.set_auto_page_break(auto=True, margin=16)
-    pdf.add_font(FONT, "", FONT_DIR / "Inter-Regular.ttf")
-    pdf.add_font(FONT, "B", FONT_DIR / "Inter-Bold.ttf")
+    # One variable font file per slant; each style is a weight taken from it
+    pdf.add_font(FONT, fname=FONT_UPRIGHT, variations={"": {"wght": REGULAR}, "B": {"wght": BOLD}})
+    pdf.add_font(FONT, fname=FONT_ITALIC, variations={"I": {"wght": REGULAR}, "BI": {"wght": BOLD}})
     pdf.add_page()
     return pdf
 
@@ -36,7 +40,7 @@ def render_pdf(cv: CVDocument, output: Path) -> Path:
 
     def text(value: str, size: int = 10, style: str = "") -> None:
         pdf.set_font(FONT, style, size)
-        pdf.multi_cell(0, 5, value, new_x="LMARGIN", new_y="NEXT")
+        pdf.multi_cell(0, size * 0.5, value, new_x="LMARGIN", new_y="NEXT")  # line height in mm scales with font size
 
     def entry_title(left: str, right: str) -> None:
         pdf.set_font(FONT, "B", 10)
@@ -93,3 +97,65 @@ def render_pdf(cv: CVDocument, output: Path) -> Path:
 
     pdf.output(str(output))
     return output
+
+
+if __name__ == "__main__":
+    # Quick visual check without the database or LLM: renders a fixed CV to render_test.pdf
+    from cv_agent.models.cv import CVExperience, CVHeader, CVProject
+    from cv_agent.models.profile import EducationData
+
+    sample = CVDocument(
+        header=CVHeader(
+            full_name="Alex Example",
+            headline="Backend developer",
+            email="alex@example.com",
+            phone="+48 600 000 000",
+            location="Łódź, Poland",
+            links={"github": "https://github.com/alex-example"},
+        ),
+        summary=(
+            "Backend developer with hands-on experience building REST APIs in Python and FastAPI, "
+            "and LLM-based tools with LangChain. Comfortable with PostgreSQL and Docker-based deployments."
+        ),
+        skills=["Python", "FastAPI", "PostgreSQL", "Docker", "LangChain", "Git"],
+        experiences=[
+            CVExperience(
+                company="Acme Software",
+                role="Backend Developer Intern",
+                location="Warsaw",
+                start_date=date(2025, 7, 1),
+                end_date=date(2025, 9, 30),
+                bullets=[
+                    "Built REST endpoints in FastAPI for an internal reporting service",
+                    "Wrote PostgreSQL queries and migrations for new reporting tables",
+                    "Containerized the service with Docker for local development",
+                ],
+            ),
+        ],
+        projects=[
+            CVProject(
+                name="cv-agent",
+                description="Multi-agent system that scrapes job offers and tailors CVs to them.",
+                url="https://github.com/alex-example/cv-agent",
+                skills=["Python", "LangChain", "FastAPI"],
+            ),
+            CVProject(
+                name="expense-tracker",
+                description="Web app for tracking shared expenses with a REST API and React frontend.",
+                skills=["FastAPI", "PostgreSQL", "React"],
+            ),
+        ],
+        educations=[
+            EducationData(
+                institution="Łódź University of Technology",
+                degree="MSc",
+                field_of_study="Computer Science",
+                start_date=date(2025, 10, 1),
+            ),
+        ],
+        languages={"Polish": "native", "English": "C1"},
+        certifications=["AWS Certified Cloud Practitioner"],
+    )
+
+    path = render_pdf(sample, Path("render_test.pdf"))
+    print(f"Rendered {path.resolve()}")

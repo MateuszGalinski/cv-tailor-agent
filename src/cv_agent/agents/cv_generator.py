@@ -67,8 +67,10 @@ if __name__ == "__main__":
     from cv_agent.db.profile_repository import load_profile
     from cv_agent.db.session import engine
     from cv_agent.models.agentic import ScrapedOffer
+    from cv_agent.cv_processor.render import render_pdf
+    from pathlib import Path
 
-    scraped = scrape("https://www.linkedin.com/jobs/view/4467078088/")
+    scraped = scrape("https://pl.linkedin.com/jobs/view/advanced-ai-engineer-at-relativity-4467065966?trk=public_jobs_topcard-title")
     if not isinstance(scraped.result, ScrapedOffer):
         raise SystemExit(f"Scrape failed: {scraped.result.reason}")
 
@@ -76,4 +78,6 @@ if __name__ == "__main__":
     with Session(engine) as session:
         profile = load_profile(session, user_id=1)
 
-    print(generate_cv(profile, job).model_dump_json(indent=2))
+    cv = generate_cv(profile, job)
+    print(cv.model_dump_json(indent=2))
+    render_pdf(cv, Path("cv_test.pdf"))
