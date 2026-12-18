@@ -74,3 +74,24 @@ class CVTailoring(BaseModel):
     projects: list[TailoredProject] = Field(
         max_length=4, description="Most relevant projects first; omit irrelevant ones",
     )
+
+# ATS REVIEW MODELS
+
+class ATSReview(BaseModel):
+    """Assessment of a generated CV against the job offer and the candidate's profile."""
+    score: int = Field(
+        ge=0, le=100,
+        description="Overall CV match score for the job offer, from 0 to 100",
+    )
+    feedback: list[str] = Field(
+        description="Actionable suggestions for improving the CV's wording, relevance and clarity",
+    )
+    missing_from_cv: list[str] = Field(
+        description="Relevant skills or experience present in the profile but missing from the CV",
+    )
+    missing_from_profile: list[str] = Field(
+        description="Job requirements not supported by the profile that the candidate should be asked about",
+    )
+    unsupported_claims: list[str] = Field(
+        description="Claims in the CV that are not supported by the candidate's profile",
+    )
